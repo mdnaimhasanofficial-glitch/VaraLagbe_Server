@@ -2,22 +2,42 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
-import {rateLimit} from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 
 const app = express();
+
+// Security middleware
+app.use(helmet());
+
+// CORS configuration
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
+  })
+);
+
+// Request body parser
 app.use(express.json({ limit: "1mb" }));
-app.use(cors({ origin: "http://localhost:5173" }));
+
+// HTTP request logger
 app.use(morgan("dev"));
 
-app.use('/api' , rateLimit({windowMs: 15 * 60 * 100, max: 300}))
+// Rate limiter
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 300,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+});
 
-// Api end point
+app.use("/api", limiter);
 
+// Health check API
 app.get("/", (req, res) => {
-  res.json({
+  res.status(200).json({
     success: true,
-    message: 'Server health is good!'
-  })
+    message: "Server health is good!",
+  });
 });
 
 export default app;
