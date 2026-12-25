@@ -3,6 +3,8 @@ import cors from "cors";
 import helmet from "helmet";
 import morgan from "morgan";
 import { rateLimit } from "express-rate-limit";
+import { errorMiddleware } from "./middleware/error.middleware.js";
+import authRouter from "./modules/auth/auth.routes.js";
 
 const app = express();
 
@@ -39,5 +41,9 @@ app.get("/", (req, res) => {
     message: "Server health is good!",
   });
 });
+
+app.use('/api/auth', authRouter)
+
+app.use(errorMiddleware)
 
 export default app;

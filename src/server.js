@@ -3,7 +3,7 @@ import http from 'node:http'
 dotenv.config();
 
 import app from "./app.js";
-import connectDB from "./configs/db.js";
+import { connectDB } from "./configs/db.js";
 
 const PORT = process.env.PORT;
 const mongo_uri=process.env.MONGO_URI
@@ -15,7 +15,6 @@ const start = async () => {
     console.log(`Your server is running on ${PORT}`);
   });
 };
-
 start().catch((error)=>{
     console.error(`server error`, error.message);
     process.exit(1)
